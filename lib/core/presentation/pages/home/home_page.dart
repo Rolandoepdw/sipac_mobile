@@ -12,7 +12,7 @@ class HomePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
           title: const Text('Dashboard'),
-          automaticallyImplyLeading: false,
+          // automaticallyImplyLeading: false,
           actions: [
             IconButton(
                 onPressed: () async {
@@ -21,9 +21,11 @@ class HomePage extends StatelessWidget {
                 },
                 icon: const Icon(Icons.logout))
           ]),
-      body: Padding(
-        padding: const EdgeInsets.all(lowPadding),
-        child: CalendarWidget(),
+      body: const Padding(
+        padding: EdgeInsets.all(lowPadding),
+        child: SizedBox(
+          height: double.infinity,
+            child: SingleChildScrollView(child: CalendarWidget())),
       ),
     );
   }

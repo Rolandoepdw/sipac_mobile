@@ -38,7 +38,10 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
 
   @override
   Widget build(BuildContext context) {
-    BlocProvider.of<ActivityCubit>(context).loadActivities();
+    final activityCubit = BlocProvider.of<ActivityCubit>(context);
+    if (activityCubit.state is! ActivitiesLoaded) {
+      activityCubit.loadActivities();
+    }
     return Scaffold(
       appBar: AppBar(
           title: const Text('Actividades'), centerTitle: true, elevation: 0),
@@ -52,7 +55,7 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
       body: Container(
         color: primaryColor,
         child: BlocBuilder<ActivityCubit, ActivityState>(
-          bloc: BlocProvider.of<ActivityCubit>(context),
+          bloc: activityCubit,
           builder: (context, state) {
             if (state is ActivitiesLoaded) {
               if (state.activities.isNotEmpty) {
@@ -258,7 +261,7 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
         );
       },
       onDismissed: (direction) async {
-        CalendarControllerProvider.of(context)
+        CalendarControllerProvider.of<Activity>(context)
             .controller
             .remove(convertActivityToCalendarEvent(activity));
         _filteredActivities.remove(activity);
@@ -269,7 +272,6 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
       },
       child: Card(
         child: ListTile(
-          splashColor: activity.activityColor,
           dense: true,
           // Todas del mismo tamaño
           key: Key('${activity.activityId}'),
@@ -281,10 +283,7 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
               backgroundColor: activity.activityColor,
               foregroundColor: Colors.white,
               child: Text(activity.denomination.substring(0, 2))),
-          trailing: Icon(
-            Icons.arrow_forward_ios,
-            color: activity.activityColor,
-          ),
+          trailing: const Icon(Icons.keyboard_arrow_right),
           onTap: () {
             Navigator.push(
               context,

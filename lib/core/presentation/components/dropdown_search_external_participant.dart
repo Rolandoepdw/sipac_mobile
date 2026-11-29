@@ -6,10 +6,10 @@ import 'package:sipac_mobile_4/core/presentation/components/dynamic_search_selec
 
 Widget buildSearchExternalParticipants(
     BuildContext context, List<dynamic> selectedItems, void Function(dynamic) callBack) {
+  BlocProvider.of<ExternalParticipantCubit>(context)
+      .loadExternalParticipants();
   return BlocBuilder<ExternalParticipantCubit, ExternalParticipantState>(
     builder: (context, state) {
-      BlocProvider.of<ExternalParticipantCubit>(context)
-          .loadExternalParticipants();
       if (state is ExternalParticipantInitial) {
         return const Center(
           child: CircularProgressIndicator(),

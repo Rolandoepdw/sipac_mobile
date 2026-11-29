@@ -185,7 +185,7 @@ class _EditActivityFormState extends State<EditActivityForm> {
                       _selectEndDate),
                   const SizedBox(height: lowPadding),
                   _buildPlace(),
-                  buildSearchStrategy(context, _selectStrategy),
+                  buildSearchStrategy(context, _activity.strategy?.strategyId, _selectStrategy),
                   buildSearchInternalLeader(context, _selectInternalLeader),
                   _buildExternalLeader(),
                   _buildChecks(),
@@ -313,10 +313,10 @@ class _EditActivityFormState extends State<EditActivityForm> {
                 punctuated: boolToInt(_punctuated),
                 videoConference: boolToInt(_videoConference));
 
-            CalendarControllerProvider.of(context)
+            CalendarControllerProvider.of<Activity>(context)
                 .controller
                 .remove(convertActivityToCalendarEvent(_activity));
-            CalendarControllerProvider.of(context)
+            CalendarControllerProvider.of<Activity>(context)
                 .controller
                 .add(convertActivityToCalendarEvent(activity));
 
@@ -325,12 +325,13 @@ class _EditActivityFormState extends State<EditActivityForm> {
             if (bloc.state is ActivityUpdated) {
               //Para que al regresar a CalendarPage este emitido este estado
               await bloc.loadActivities();
-              Navigator.of(context).pop();
+
+              Navigator.of(context).pop(_activity);
 
               await successNotification(
                   context, 'Actividad modificada correctamente');
             } else if (bloc.state is ActivityError) {
-              Navigator.of(context).pop();
+              Navigator.of(context).pop(_activity);
               await errorNotification(
                   context, 'No se pudo modificar la actividad');
             }

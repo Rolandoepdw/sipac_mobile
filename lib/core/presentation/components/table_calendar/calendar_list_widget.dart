@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:sipac_mobile_4/core/presentation/components/table_calendar/calendar_data.dart';
-import 'package:sipac_mobile_4/core/presentation/components/table_calendar/wrapper.dart';
+import 'package:sipac_mobile_4/core/data/entities/activity.dart';
+import 'package:sipac_mobile_4/core/presentation/components/table_calendar/calendar_item.dart';
 import 'package:sipac_mobile_4/core/styles/constants.dart';
 
-import 'list_calendar_data.dart';
-
 class CalendarList extends StatelessWidget {
-  final List<TableCalendarData> data;
+  final List<Activity> calendarData;
 
-  const CalendarList({Key? key, required this.data}) : super(key: key);
+  const CalendarList({Key? key, required this.calendarData}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -20,10 +18,23 @@ class CalendarList extends StatelessWidget {
         const SizedBox(
           height: lowPadding,
         ),
-        Wrapper(
-          child: ListCalendarData(calendarData: data),
-        ),
+        buildListData(context),
+        // Wrapper(
+        //   child: ListCalendarData(calendarData: data),
+        // ),
       ],
     );
+  }
+
+  Widget buildListData(BuildContext context) {
+    return ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        children: calendarData
+            .asMap()
+            .entries
+            .map((data) => CalendarItem(activity: data.value,
+            ))
+            .toList());
   }
 }

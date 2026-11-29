@@ -5,13 +5,14 @@ import 'package:sipac_mobile_4/core/styles/constants.dart';
 import 'package:sipac_mobile_4/core/styles/inputs_decoration.dart';
 import 'package:sipac_mobile_4/core/utils/validators.dart';
 
-
 class DynamicDropDownSearch<T> extends StatelessWidget {
+  final T? _selectedItem;
   final List<T> _list;
   final void Function(T?) _callBack;
   final String _label;
 
-  const DynamicDropDownSearch.name(this._list, this._callBack, this._label,
+  const DynamicDropDownSearch.name(this._selectedItem, this._list, this._callBack,
+      this._label,
       {super.key});
 
   @override
@@ -25,21 +26,34 @@ class DynamicDropDownSearch<T> extends StatelessWidget {
               showSearchBox: true,
               menuProps: MenuProps(
                   borderRadius: BorderRadius.circular(mediumRadius),
-                  barrierColor: Colors.transparent.withOpacity(0.4),
+                  barrierColor: Colors.transparent.withValues(alpha: 0.4),
                   barrierDismissible: true),
-              itemBuilder: (BuildContext context, T item, bool bolean) {
+              itemBuilder: (context, item, isDisabled, isSelected) {
                 return ListTile(
                   title: Text(item.toString(), softWrap: true),
                 );
               }),
-          dropdownDecoratorProps: DropDownDecoratorProps(
-            dropdownSearchDecoration: textFormFieldDecoration(context, _label),
+          decoratorProps: DropDownDecoratorProps(
+            decoration: textFormFieldDecoration(context, _label),
           ),
-          items: _list,
+          selectedItem: _selectedItem,
+          items: (filter, infiniteScrollProps) => _list,
+          compareFn: (item1, item2) => item1 == item2,
+          dropdownBuilder: (context, selectedItem) {
+            return Text(
+              selectedItem?.toString() ?? '',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            );
+          },
           onChanged: _callBack,
           validator: (value) => dropDownValidator(value),
-          dropdownButtonProps: DropdownButtonProps(
-              icon: Icon(Icons.expand_circle_down, color: primaryColor))),
+          suffixProps: DropdownSuffixProps(
+              dropdownButtonProps: DropdownButtonProps(
+                  iconClosed:
+                      Icon(Icons.expand_circle_down, color: primaryColor),
+                  iconOpened:
+                      Icon(Icons.expand_circle_down, color: primaryColor)))),
     );
   }
 }

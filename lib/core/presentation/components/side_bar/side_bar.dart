@@ -54,11 +54,9 @@ class _SideBarState extends State<SideBar> {
                                       widget.entryPointUpdatePage(menu.index);
                                     });
                                   },
-                                  riveOnInit: (artboard) {
-                                    menu.rive.status = RiveUtils.getRiveInput(
-                                        artboard,
-                                        stateMachineName:
-                                            menu.rive.stateMachineName);
+                                  riveOnInit: (controller) {
+                                    menu.rive.status =
+                                        RiveUtils.getRiveInput(controller);
                                   },
                                 ))
                             .toList(),
@@ -76,11 +74,9 @@ class _SideBarState extends State<SideBar> {
                                     selectedSideMenu = menu;
                                   });
                                 },
-                                riveOnInit: (artboard) {
-                                  menu.rive.status = RiveUtils.getRiveInput(
-                                      artboard,
-                                      stateMachineName:
-                                          menu.rive.stateMachineName);
+                                riveOnInit: (controller) {
+                                  menu.rive.status =
+                                      RiveUtils.getRiveInput(controller);
                                 }))
                             .toList()
                       ]),

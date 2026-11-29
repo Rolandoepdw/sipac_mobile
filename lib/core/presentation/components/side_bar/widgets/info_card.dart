@@ -10,15 +10,18 @@ class UserInfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     UserPreferences userPreferences = UserPreferences();
-    Credential credential = credentialFromJson(userPreferences.userData);
+    final credential = tryCredentialFromJson(userPreferences.userData);
+    final isDemo = credential == null;
 
     return ListTile(
       leading: CircleAvatar(
           backgroundColor: secondaryColor.withOpacity(0.2),
           child: const Icon(Icons.person_outline, color: secondaryColor)),
-      title: Text(credential.name,
+      title: Text(credential?.name ?? 'Invitado',
           style: const TextStyle(color: secondaryColor, fontSize: 16)),
-      subtitle: Text(credential.password, style: const TextStyle(color: secondaryColor, fontSize: 12)),
+      subtitle: Text(
+          isDemo ? 'Modo demo' : credential!.server,
+          style: const TextStyle(color: secondaryColor, fontSize: 12)),
       // trailing: IconButton(
       //     onPressed: () async {
       //       await userPreferences.removeUserPreferencesData();

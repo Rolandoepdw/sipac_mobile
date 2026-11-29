@@ -14,7 +14,7 @@ ThemeData light = ThemeData(
         elevation: 0,
         centerTitle: true),
     //TabBar
-    tabBarTheme: TabBarTheme(
+    tabBarTheme: TabBarThemeData(
         dividerColor: primaryColor,
         indicatorSize: TabBarIndicatorSize.tab,
         labelColor: Colors.white,
@@ -31,7 +31,7 @@ ThemeData light = ThemeData(
     //IconButton
     iconButtonTheme: IconButtonThemeData(
         style: ButtonStyle(iconColor: MaterialStateProperty.all(Colors.white))),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
         shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(mediumRadius),
     )),

@@ -54,11 +54,9 @@ class _SipacDrawerState extends State<SipacDrawer> {
                                         // widget.updatePage(menu.index);
                                       });
                                     },
-                                    riveOnInit: (artboard) {
-                                      menu.rive.status = RiveUtils.getRiveInput(
-                                          artboard,
-                                          stateMachineName:
-                                              menu.rive.stateMachineName);
+                                    riveOnInit: (controller) {
+                                      menu.rive.status =
+                                          RiveUtils.getRiveInput(controller);
                                     },
                                   ))
                               .toList(),
@@ -77,11 +75,9 @@ class _SipacDrawerState extends State<SipacDrawer> {
                                       selectedSideMenu = menu;
                                     });
                                   },
-                                  riveOnInit: (artboard) {
-                                    menu.rive.status = RiveUtils.getRiveInput(
-                                        artboard,
-                                        stateMachineName:
-                                            menu.rive.stateMachineName);
+                                  riveOnInit: (controller) {
+                                    menu.rive.status =
+                                        RiveUtils.getRiveInput(controller);
                                   }))
                               .toList()
                         ]),

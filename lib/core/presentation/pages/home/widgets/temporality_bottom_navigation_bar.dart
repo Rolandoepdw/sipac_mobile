@@ -48,9 +48,8 @@ class _TemporalityButtomNavigationBarState
                     RiveUtils.chnageSMIBoolState(menu.rive.status!);
                     updateSelectedBtmNav(menu);
                   },
-                  riveOnInit: (artboard) {
-                    menu.rive.status = RiveUtils.getRiveInput(artboard,
-                        stateMachineName: menu.rive.stateMachineName);
+                  riveOnInit: (controller) {
+                    menu.rive.status = RiveUtils.getRiveInput(controller);
                   },
                   selectedNav: selectedBottonNav,
                 );

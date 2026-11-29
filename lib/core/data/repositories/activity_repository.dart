@@ -2,11 +2,9 @@ import 'dart:ui';
 
 import 'package:sipac_mobile_4/core/data/entities/activity.dart';
 import 'package:sipac_mobile_4/core/data/entities/external_participant.dart';
-import 'package:sipac_mobile_4/core/data/entities/internal_leader.dart';
 import 'package:sipac_mobile_4/core/data/entities/objective.dart';
 import 'package:sipac_mobile_4/core/data/entities/participant.dart';
 import 'package:sipac_mobile_4/core/data/entities/process.dart';
-import 'package:sipac_mobile_4/core/data/entities/strategy.dart';
 import 'package:sipac_mobile_4/core/data/repositories/internal_leader_repository.dart';
 import 'package:sipac_mobile_4/core/data/repositories/strategy_repository.dart';
 import 'package:sqflite/sqflite.dart';
@@ -19,106 +17,62 @@ class ActivityRepository {
   //------------------------------- Select query -------------------------------
 
   Future<Activity?> getById(int activityId) async {
-    final result = await _database
-        .query('Activity', where: 'activityId = ?', whereArgs: [activityId]);
+    final result = await _database.query(
+      'Activity',
+      where: 'activityId = ?',
+      whereArgs: [activityId],
+    );
 
-    if (result.first.isNotEmpty) {
-      Map<String, dynamic> activityData = result.first;
-
-      final Strategy? strategy =
-          await StrategyRepository(_database).getById(activityData['strategy']);
-
-      final InternalLeader? internalLeader =
-          await InternalLeaderRepository(_database)
-              .getById(activityData['internalLeader']);
-
-      final List<Objective> objectives =
-          await getObjectivesByActivity(activityData['activityId']);
-
-      final List<Process> processes =
-          await getProcessesByActivity(activityData['activityId']);
-
-      final List<Participant> participants =
-          await getParticipantsByActivity(activityData['activityId']);
-
-      final List<ExternalParticipant> externalParticipants =
-          await getExternalParticipantsByActivity(activityData['activityId']);
-
-      return Activity(
-        activityId: activityData['activityId'],
-        activityColor: Color(activityData['activityColor']),
-        generalActivityId: activityData['generalActivityId'],
-        denomination: activityData['denomination'],
-        startDate: DateTime.parse(activityData['startDate']),
-        endDate: DateTime.parse(activityData['endDate']),
-        place: activityData['place'],
-        strategy: strategy,
-        internalLeader: internalLeader,
-        externalLeader: activityData['externalLeader'],
-        videoConference: activityData['videoConference'],
-        controlActivity: activityData['controlActivity'],
-        punctuated: activityData['punctuated'],
-        extraPlan: activityData['extraPlan'],
-        meeting: activityData['meeting'],
-        objectives: objectives,
-        processes: processes,
-        participants: participants,
-        externalParticipants: externalParticipants,
-      );
-    } else {
-      return null;
-    }
+    if (result.isEmpty) return null;
+    return _activityFromRow(result.first);
   }
 
   Future<List<Activity>> getAll() async {
-    final List<Map<String, dynamic>> activitiesResult =
-        await _database.query('Activity');
+    final result = await _database.query('Activity');
+    return Future.wait(result.map(_activityFromRow));
+  }
 
-    List<Activity> activities = [];
+  Future<Activity> _activityFromRow(Map<String, dynamic> activityData) async {
+    final activityId = activityData['activityId'] as int;
+    final strategyId = activityData['strategy'] as int?;
+    final internalLeaderId = activityData['internalLeader'] as int?;
 
-    for (final activityData in activitiesResult) {
-      final Strategy? strategy =
-          await StrategyRepository(_database).getById(activityData['strategy']);
+    final strategy = strategyId == null
+        ? null
+        : await StrategyRepository(_database).getById(strategyId);
+    final internalLeader = internalLeaderId == null
+        ? null
+        : await InternalLeaderRepository(_database).getById(internalLeaderId);
 
-      final InternalLeader? internalLeader =
-          await InternalLeaderRepository(_database)
-              .getById(activityData['internalLeader']);
+    final objectives = await getObjectivesByActivity(activityId);
+    final processes = await getProcessesByActivity(activityId);
+    final participants = await getParticipantsByActivity(activityId);
+    final externalParticipants =
+        await getExternalParticipantsByActivity(activityId);
 
-      final List<Objective> objectives =
-          await getObjectivesByActivity(activityData['activityId']);
-
-      final List<Process> processes =
-          await getProcessesByActivity(activityData['activityId']);
-
-      final List<Participant> participants =
-          await getParticipantsByActivity(activityData['activityId']);
-
-      final List<ExternalParticipant> externalParticipants =
-          await getExternalParticipantsByActivity(activityData['activityId']);
-
-      activities.add(Activity(
-        activityId: activityData['activityId'],
-        activityColor: Color(activityData['activityColor']),
-        generalActivityId: activityData['generalActivityId'],
-        denomination: activityData['denomination'],
-        startDate: DateTime.parse(activityData['startDate']),
-        endDate: DateTime.parse(activityData['endDate']),
-        place: activityData['place'],
-        strategy: strategy,
-        internalLeader: internalLeader,
-        externalLeader: activityData['externalLeader'],
-        videoConference: activityData['videoConference'],
-        controlActivity: activityData['controlActivity'],
-        punctuated: activityData['punctuated'],
-        extraPlan: activityData['extraPlan'],
-        meeting: activityData['meeting'],
-        objectives: objectives,
-        processes: processes,
-        participants: participants,
-        externalParticipants: externalParticipants,
-      ));
-    }
-    return activities;
+    return Activity(
+      activityId: activityId,
+      activityColor:
+          Color((activityData['activityColor'] as int?) ?? 0xFF6C3FB5),
+      generalActivityId:
+          (activityData['generalActivityId'] as int?) ?? activityId,
+      denomination: activityData['denomination'] as String? ?? '',
+      startDate: DateTime.parse(activityData['startDate'] as String),
+      endDate: DateTime.parse(activityData['endDate'] as String),
+      place: activityData['place'] as String? ?? '',
+      strategy: strategy,
+      internalLeader: internalLeader,
+      externalLeader: activityData['externalLeader'] as String? ?? '',
+      videoConference: activityData['videoConference'] as int? ?? 0,
+      controlActivity: activityData['controlActivity'] as int? ?? 0,
+      punctuated: activityData['punctuated'] as int? ?? 0,
+      extraPlan: activityData['extraPlan'] as int? ?? 0,
+      meeting: activityData['meeting'] as int? ?? 0,
+      objectives: objectives,
+      processes: processes,
+      participants: participants,
+      externalParticipants: externalParticipants,
+    );
   }
 
   //------------------------------- Insert query -------------------------------
@@ -156,6 +110,54 @@ class ActivityRepository {
       }
     }
     return result;
+  }
+
+  //------------------------------- Upsert query -------------------------------
+
+  Future<int> upsert(Activity activity) async {
+    final existing = await _database.query(
+      'Activity',
+      columns: ['activityId'],
+      where: 'generalActivityId = ?',
+      whereArgs: [activity.generalActivityId],
+      limit: 1,
+    );
+
+    if (existing.isEmpty) {
+      return insert(activity);
+    }
+
+    final localId = existing.first['activityId'] as int;
+    final local = await getById(localId);
+    if (local == null) {
+      return insert(activity);
+    }
+
+    activity.activityId = localId;
+    if (activity.strategy == null || activity.strategy!.strategyId == 0) {
+      activity.strategy = local.strategy ?? activity.strategy;
+    }
+    if (activity.internalLeader == null ||
+        activity.internalLeader!.internalLeaderId == 0) {
+      activity.internalLeader = local.internalLeader ?? activity.internalLeader;
+    }
+    if (activity.externalLeader.isEmpty) {
+      activity.externalLeader = local.externalLeader;
+    }
+    if (activity.objectives.isEmpty) {
+      activity.objectives = local.objectives;
+    }
+    if (activity.processes.isEmpty) {
+      activity.processes = local.processes;
+    }
+    if (activity.participants.isEmpty) {
+      activity.participants = local.participants;
+    }
+    if (activity.externalParticipants.isEmpty) {
+      activity.externalParticipants = local.externalParticipants;
+    }
+
+    return update(activity);
   }
 
   //------------------------------- Update query -------------------------------
@@ -208,7 +210,7 @@ class ActivityRepository {
 
     // Delete old relationships in ActivityExternalParticipant table
     await _database.delete(
-      'ActivityObjective',
+      'ActivityExternalParticipant',
       where: 'activityId = ?',
       whereArgs: [activity.activityId],
     );
@@ -222,11 +224,12 @@ class ActivityRepository {
       });
     }
 
-    return await _database.update(
-        'Activity',
-        where: 'activityId = ?',
-        whereArgs: [activity.activityId],
-        activity.toJson());
+    return _database.update(
+      'Activity',
+      activity.toJson(),
+      where: 'activityId = ?',
+      whereArgs: [activity.activityId],
+    );
   }
 
   //------------------------------- Delete query -------------------------------
@@ -263,7 +266,8 @@ class ActivityRepository {
         'SELECT Objective.* FROM Objective INNER JOIN ActivityObjective ON '
         'ActivityObjective.objectiveId = Objective.objectiveId INNER JOIN '
         'Activity ON ActivityObjective.activityId = Activity.activityId '
-        'WHERE Activity.activityId = $activityId');
+        'WHERE Activity.activityId = ?',
+        [activityId]);
     List<Objective> list = result.isNotEmpty
         ? result.map((e) => Objective.fromJson(e)).toList()
         : [];
@@ -275,7 +279,8 @@ class ActivityRepository {
         .rawQuery('SELECT Process.* FROM Process INNER JOIN ActivityProcess ON '
             'ActivityProcess.processId = Process.processId INNER JOIN '
             'Activity ON ActivityProcess.activityId = Activity.activityId '
-            'WHERE Activity.activityId = $activityId');
+            'WHERE Activity.activityId = ?',
+        [activityId]);
     List<Process> list = result.isNotEmpty
         ? result.map((e) => Process.fromJson(e)).toList()
         : [];
@@ -287,7 +292,8 @@ class ActivityRepository {
         'SELECT Participant.* FROM Participant INNER JOIN ActivityParticipant ON '
         'ActivityParticipant.participantId = Participant.participantId INNER JOIN '
         'Activity ON ActivityParticipant.activityId = Activity.activityId '
-        'WHERE Activity.activityId = $activityId');
+        'WHERE Activity.activityId = ?',
+        [activityId]);
     List<Participant> list = result.isNotEmpty
         ? result.map((e) => Participant.fromJson(e)).toList()
         : [];
@@ -300,7 +306,8 @@ class ActivityRepository {
         'SELECT ExternalParticipant.* FROM ExternalParticipant INNER JOIN ActivityExternalParticipant ON '
         'ActivityExternalParticipant.externalParticipantId = ExternalParticipant.externalParticipantId INNER JOIN '
         'Activity ON ActivityExternalParticipant.activityId = Activity.activityId '
-        'WHERE Activity.activityId = $activityId');
+        'WHERE Activity.activityId = ?',
+        [activityId]);
     List<ExternalParticipant> list = result.isNotEmpty
         ? result.map((e) => ExternalParticipant.fromJson(e)).toList()
         : [];

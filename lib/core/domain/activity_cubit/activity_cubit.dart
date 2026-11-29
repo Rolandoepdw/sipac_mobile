@@ -28,6 +28,17 @@ class ActivityCubit extends Cubit<ActivityState> {
     }
   }
 
+  Future<void> addAllActivities(List<Activity> activities) async {
+    try {
+      for (final activity in activities) {
+        await _activityRepository.insert(activity);
+      }
+      emit(ActivitiesAdded(activities));
+    } catch (e) {
+      emit(ActivityError('Failed to add all activities: $e'));
+    }
+  }
+
   Future<void> updateActivity(Activity activity) async {
     try {
       await _activityRepository.update(activity);

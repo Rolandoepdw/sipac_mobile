@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:rive/rive.dart';
+import 'package:sipac_mobile_4/core/presentation/components/rive_asset_view.dart';
 import 'package:sipac_mobile_4/core/styles/colors.dart';
 import 'package:sipac_mobile_4/core/styles/constants.dart';
 import 'package:sipac_mobile_4/core/utils/menu_model.dart';
@@ -14,7 +14,7 @@ class SideMenu extends StatelessWidget {
 
   final Menu menu;
   final VoidCallback press;
-  final ValueChanged<Artboard> riveOnInit;
+  final RiveControllerReady riveOnInit;
   final Menu selectedMenu;
 
   @override
@@ -47,10 +47,11 @@ class SideMenu extends StatelessWidget {
               leading: SizedBox(
                 height: 36,
                 width: 36,
-                child: RiveAnimation.asset(
-                  menu.rive.src,
+                child: RiveAssetView(
+                  asset: menu.rive.src,
                   artboard: menu.rive.artboard,
-                  onInit: riveOnInit,
+                  stateMachine: menu.rive.stateMachineName,
+                  onReady: riveOnInit,
                 ),
               ),
               title: Text(

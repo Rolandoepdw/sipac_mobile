@@ -25,10 +25,28 @@ String? textValidator(value, label) {
   }
 }
 
+String? serverValidator(value) {
+  final trimmed = value?.toString().trim() ?? '';
+  if (trimmed.isEmpty) {
+    return 'Introduce el servidor';
+  }
+
+  final candidate = trimmed.contains('://') ? trimmed : 'https://$trimmed';
+  if (candidate.toLowerCase().startsWith('http://')) {
+    return 'Usa HTTPS para el servidor';
+  }
+
+  final uri = Uri.tryParse(candidate);
+  if (uri == null || uri.host.isEmpty) {
+    return 'Introduce un servidor válido';
+  }
+
+  return null;
+}
+
 String? dropDownValidator(value) {
   if (value == null) {
     return 'Selecciona un valor';
-  return null;
   }
   return null;
 }

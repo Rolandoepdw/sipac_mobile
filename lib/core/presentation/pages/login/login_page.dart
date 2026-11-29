@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:sipac_mobile_4/core/demo/demo_data_seeder.dart';
 import 'package:sipac_mobile_4/core/data/entities/credential.dart';
 import 'package:sipac_mobile_4/core/data/user_preferences.dart';
+import 'package:sipac_mobile_4/core/domain/use_case.dart';
 import 'package:sipac_mobile_4/core/presentation/components/my_text_form_field.dart';
 import 'package:sipac_mobile_4/core/presentation/components/server_input.dart';
 import 'package:sipac_mobile_4/core/styles/colors.dart';
@@ -9,6 +11,7 @@ import 'package:sipac_mobile_4/core/styles/decoration.dart';
 import 'package:sipac_mobile_4/core/utils/validators.dart';
 
 import '../../../styles/text_styles.dart';
+import '../../components/elegent_notification_manager.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({Key? key}) : super(key: key);
@@ -26,14 +29,12 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
-    _userController = TextEditingController()
-      ..text = (UserPreferences().userData != 'userData null')
-          ? credentialFromJson(UserPreferences().userData).name
-          : '';
-    _serverController = TextEditingController()
-      ..text = (UserPreferences().userData != 'userData null')
-          ? credentialFromJson(UserPreferences().userData).server
-          : '';
+
+    final preferences = UserPreferences();
+    final credential = tryCredentialFromJson(preferences.userData);
+
+    _userController = TextEditingController()..text = credential?.name ?? '';
+    _serverController = TextEditingController()..text = preferences.server;
   }
 
   @override
@@ -109,27 +110,58 @@ class _LoginPageState extends State<LoginPage> {
 
   Widget _buildRegisterButton() {
     return Center(
-      child: SizedBox(
-        width: 160,
-        child: ElevatedButton(
-            onPressed: () async {
-              // login(_userController.text, _passwordController.text);
+      child: Column(
+        children: [
+          SizedBox(
+            width: 160,
+            child: ElevatedButton(
+                onPressed: () async {
+                  if (!_formLoginKey.currentState!.validate()) {
+                    return;
+                  }
 
-              if (_formLoginKey.currentState!.validate()) {
-                if (_serverController.text != '') {
-                  UserPreferences userPreferences = UserPreferences();
-                  userPreferences.userData = credentialToJson(Credential(
-                      token: '',
-                      server: _serverController.text,
-                      name: _userController.text,
-                      password: _passwordController.text));
-                  Navigator.pushNamed(context, 'entryPoint');
-                }
-              }
-            },
-            child: const Text('Acceder')),
+                  if (_serverController.text.trim().isEmpty) {
+                    errorNotification(context, 'Verifique el servidor');
+                    return;
+                  }
+
+                  final statusCode = await UseCase.login(
+                    _serverController.text,
+                    _userController.text,
+                    _passwordController.text,
+                  );
+
+                  if (!mounted) return;
+
+                  if (statusCode == 200) {
+                    Navigator.pushNamed(context, 'entryPoint');
+                  } else {
+                    errorNotification(context, 'Verifique sus datos');
+                  }
+                },
+                child: const Text('Acceder')),
+          ),
+          TextButton.icon(
+            key: const Key('demo_login_button'),
+            onPressed: _openDemo,
+            icon: const Icon(Icons.play_circle_outline, size: 18),
+            label: const Text('Probar demo'),
+            style: TextButton.styleFrom(foregroundColor: primaryColor),
+          ),
+        ],
       ),
     );
+  }
+
+  Future<void> _openDemo() async {
+    try {
+      await DemoDataSeeder.seed(context);
+      if (!mounted) return;
+      Navigator.pushNamed(context, 'entryPoint');
+    } catch (_) {
+      if (!mounted) return;
+      errorNotification(context, 'No se pudo cargar la demo');
+    }
   }
 
   Widget _buildBackground(Size screenSize) {

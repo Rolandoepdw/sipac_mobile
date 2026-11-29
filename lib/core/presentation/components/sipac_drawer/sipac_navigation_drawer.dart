@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:sipac_mobile_4/core/presentation/pages/activities_page/activities_page.dart';
+import 'package:sipac_mobile_4/core/presentation/pages/calendar_page/calendar_page.dart';
+import 'package:sipac_mobile_4/core/presentation/pages/home/home_page.dart';
 
 /// Flutter code sample for [NavigationDrawer].
 
@@ -11,14 +14,11 @@ class SIPACDestination {
 }
 
 const List<SIPACDestination> destinations = <SIPACDestination>[
-  SIPACDestination(
-      'page 0', Icon(Icons.widgets_outlined), Icon(Icons.widgets)),
-  SIPACDestination(
-      'page 1', Icon(Icons.format_paint_outlined), Icon(Icons.format_paint)),
-  SIPACDestination(
-      'page 2', Icon(Icons.text_snippet_outlined), Icon(Icons.text_snippet)),
-  SIPACDestination(
-      'page 3', Icon(Icons.invert_colors_on_outlined), Icon(Icons.opacity)),
+  SIPACDestination('Inicio', Icon(Icons.home_outlined), Icon(Icons.home)),
+  SIPACDestination('Calendario', Icon(Icons.calendar_month_outlined),
+      Icon(Icons.calendar_month)),
+  SIPACDestination('Actividades', Icon(Icons.checklist_outlined),
+      Icon(Icons.checklist)),
 ];
 
 class SIPACNavigationDrawer extends StatefulWidget {
@@ -34,6 +34,12 @@ class _SIPACNavigationDrawerState extends State<SIPACNavigationDrawer> {
 
   int screenIndex = 0;
 
+  List<Widget> pages = [
+    const HomePage(),
+    const CalendarPage(),
+    const ActivitiesPage(),
+  ];
+
   void handleScreenChanged(int selectedScreen) {
     setState(() {
       screenIndex = selectedScreen;
@@ -47,7 +53,7 @@ class _SIPACNavigationDrawerState extends State<SIPACNavigationDrawer> {
   Widget buildDrawerScaffold(BuildContext context) {
     return Scaffold(
       key: scaffoldKey,
-      appBar: AppBar(),
+      appBar: AppBar(title: const Text('SIPAC Mobile')),
       drawer: NavigationDrawer(
         onDestinationSelected: handleScreenChanged,
         selectedIndex: screenIndex,
@@ -55,7 +61,7 @@ class _SIPACNavigationDrawerState extends State<SIPACNavigationDrawer> {
           Padding(
             padding: const EdgeInsets.fromLTRB(28, 16, 16, 10),
             child: Text(
-              'Header',
+              'Navegación',
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ),
@@ -74,7 +80,7 @@ class _SIPACNavigationDrawerState extends State<SIPACNavigationDrawer> {
           ),
         ],
       ),
-      body: Center(child: Text('Page $screenIndex')),
+      body: pages[screenIndex],
     );
   }
 

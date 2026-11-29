@@ -43,6 +43,6 @@ void main() async {
     expect(find.byType(AlertDialog), findsNothing);
 
     // Verify that the user data is saved correctly
-    expect(UserPreferences().userData, 'example.com');
+    expect(userPreferences.server, 'example.com');
   });
 }

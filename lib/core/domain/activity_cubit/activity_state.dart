@@ -21,6 +21,12 @@ class ActivityAdded extends ActivityState {
   const ActivityAdded(this.activity);
 }
 
+class ActivitiesAdded extends ActivityState {
+  final List<Activity> activities;
+
+  const ActivitiesAdded(this.activities);
+}
+
 class ActivityUpdated extends ActivityState {
   final Activity activity;
 
@@ -31,6 +37,12 @@ class ActivityDeleted extends ActivityState {
   final Activity activity;
 
   const ActivityDeleted(this.activity);
+}
+
+class ServerUploadedActivities extends ActivityState {
+  final List<Activity> activities;
+
+  const ServerUploadedActivities(this.activities);
 }
 
 class ActivityError extends ActivityState {

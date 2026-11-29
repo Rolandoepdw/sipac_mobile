@@ -12,7 +12,6 @@ import 'package:sipac_mobile_4/core/utils/activity_to_calendar_event.dart';
 import 'package:sipac_mobile_4/core/utils/date_utils.dart';
 import 'package:sipac_mobile_4/core/utils/utils.dart';
 
-
 class ActivityDetailPage extends StatefulWidget {
   final Activity _activity;
 
@@ -23,6 +22,8 @@ class ActivityDetailPage extends StatefulWidget {
 }
 
 class _ActivityDetailPageState extends State<ActivityDetailPage> {
+  late Activity _activity;
+
   // this variable determines whether the back-to-top button is shown or not
   bool _showBackToTopButton = false;
 
@@ -31,6 +32,9 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
 
   @override
   void initState() {
+    super.initState();
+    _activity = widget._activity;
+
     _scrollController = ScrollController()
       ..addListener(() {
         setState(() {
@@ -48,21 +52,18 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: widget._activity.activityColor,
       appBar: AppBar(
-        backgroundColor: widget._activity.activityColor,
-        title: Text(widget._activity.denomination),
+        title: Text(_activity.denomination),
         actions: [
           IconButton(
-              onPressed: () {
-                Navigator.push(
+              onPressed: () async {
+                _activity = await Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => EditActivityForm(widget._activity),
+                    builder: (context) => EditActivityForm(_activity),
                   ),
-                ).then((value) async {
-                  setState(() {});
-                });
+                );
+                setState(() {});
               },
               icon: const Icon(Icons.edit_outlined)),
           IconButton(
@@ -75,10 +76,11 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
                   },
                 )) {
                   final bloc = BlocProvider.of<ActivityCubit>(context);
-                  await bloc.deleteActivity(widget._activity);
+                  await bloc.deleteActivity(_activity);
                   if (bloc.state is ActivityDeleted) {
-                    CalendarControllerProvider.of(context).controller.remove(
-                        convertActivityToCalendarEvent(widget._activity));
+                    CalendarControllerProvider.of<Activity>(context)
+                        .controller
+                        .remove(convertActivityToCalendarEvent(_activity));
                     await bloc.loadActivities();
                   }
                   Navigator.of(context).pop();
@@ -124,10 +126,10 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text('DENOMINACIÓN:', style: textStyleFS16FWb),
-            Text(widget._activity.denomination, style: textStyleFS16),
+            Text(_activity.denomination, style: textStyleFS16),
             const SizedBox(height: mediumPadding),
             const Text('LUGAR:', style: textStyleFS16FWb),
-            Text(widget._activity.place, style: textStyleFS16),
+            Text(_activity.place, style: textStyleFS16),
           ],
         ));
   }
@@ -142,8 +144,7 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
               padding: const EdgeInsets.all(4),
               child: Column(
                 children: [
-                  Text(longDate(widget._activity.startDate),
-                      style: textStyleFS16FWb),
+                  Text(longDate(_activity.startDate), style: textStyleFS16FWb),
                   const SizedBox(height: 3),
                   const Text('Fecha inicial', style: textStyleFS12FWb)
                 ],
@@ -154,8 +155,7 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
               padding: const EdgeInsets.all(4),
               child: Column(
                 children: [
-                  Text(longDate(widget._activity.endDate),
-                      style: textStyleFS16FWb),
+                  Text(longDate(_activity.endDate), style: textStyleFS16FWb),
                   const SizedBox(height: 3),
                   const Text('Fecha final', style: textStyleFS12FWb)
                 ],
@@ -172,20 +172,19 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text('ESTRATEGIA:', style: textStyleFS16FWb),
-            Text(widget._activity.strategy?.name ?? '-', style: textStyleFS16),
+            Text(_activity.strategy?.name ?? '-', style: textStyleFS16),
             const SizedBox(height: mediumPadding),
             const Text('LIDER INTERNO:', style: textStyleFS16FWb),
-            Text(widget._activity.internalLeader?.name ?? '-',
-                style: textStyleFS16),
+            Text(_activity.internalLeader?.name ?? '-', style: textStyleFS16),
             const SizedBox(height: mediumPadding),
             const Text('LIDER EXTERNO:', style: textStyleFS16FWb),
-            Text(widget._activity.externalLeader, style: textStyleFS16),
+            Text(_activity.externalLeader, style: textStyleFS16),
           ],
         ));
   }
 
   Widget _buildObjectives(BuildContext context) {
-    if (widget._activity.objectives.isEmpty) {
+    if (_activity.objectives.isEmpty) {
       return _buildBox(
           context,
           const Column(
@@ -205,18 +204,18 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
             SizedBox(
               height: 240,
               child: ListView.builder(
-                  itemCount: widget._activity.objectives.length,
+                  itemCount: _activity.objectives.length,
                   padding: const EdgeInsets.symmetric(
                       vertical: lowPadding, horizontal: 0),
-                  itemBuilder: (context, index) => _listTileName(
-                      context, widget._activity.objectives[index].name)),
+                  itemBuilder: (context, index) =>
+                      _listTileName(context, _activity.objectives[index].name)),
             ),
           ],
         ));
   }
 
   Widget _buildProcesses(BuildContext context) {
-    if (widget._activity.processes.isEmpty) {
+    if (_activity.processes.isEmpty) {
       return _buildBox(
           context,
           const Column(
@@ -236,18 +235,18 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
             SizedBox(
               height: 240,
               child: ListView.builder(
-                  itemCount: widget._activity.processes.length,
+                  itemCount: _activity.processes.length,
                   padding: const EdgeInsets.symmetric(
                       vertical: lowPadding, horizontal: 0),
-                  itemBuilder: (context, index) => _listTileName(
-                      context, widget._activity.processes[index].name)),
+                  itemBuilder: (context, index) =>
+                      _listTileName(context, _activity.processes[index].name)),
             ),
           ],
         ));
   }
 
   Widget _buildParticipants(BuildContext context) {
-    if (widget._activity.participants.isEmpty) {
+    if (_activity.participants.isEmpty) {
       return _buildBox(
           context,
           const Column(
@@ -267,18 +266,18 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
             SizedBox(
               height: 240,
               child: ListView.builder(
-                  itemCount: widget._activity.participants.length,
+                  itemCount: _activity.participants.length,
                   padding: const EdgeInsets.symmetric(
                       vertical: lowPadding, horizontal: 0),
                   itemBuilder: (context, index) => _listTileName(
-                      context, widget._activity.participants[index].name)),
+                      context, _activity.participants[index].name)),
             ),
           ],
         ));
   }
 
   Widget _buildExternalParticipants(BuildContext context) {
-    if (widget._activity.externalParticipants.isEmpty) {
+    if (_activity.externalParticipants.isEmpty) {
       return _buildBox(
           context,
           const Column(
@@ -298,11 +297,11 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
             SizedBox(
               height: 240,
               child: ListView.builder(
-                  itemCount: widget._activity.externalParticipants.length,
+                  itemCount: _activity.externalParticipants.length,
                   padding: const EdgeInsets.symmetric(
                       vertical: lowPadding, horizontal: 0),
-                  itemBuilder: (context, index) => _listTileName(context,
-                      widget._activity.externalParticipants[index].name)),
+                  itemBuilder: (context, index) => _listTileName(
+                      context, _activity.externalParticipants[index].name)),
             ),
           ],
         ));
@@ -322,12 +321,11 @@ class _ActivityDetailPageState extends State<ActivityDetailPage> {
     return _buildBox(
       context,
       Column(children: [
-        _buildCheckBox(context, 'Controlada', widget._activity.controlActivity),
-        _buildCheckBox(context, 'Reunión', widget._activity.meeting),
-        _buildCheckBox(
-            context, 'Videoconferencia', widget._activity.videoConference),
-        _buildCheckBox(context, 'Extraplan', widget._activity.extraPlan),
-        _buildCheckBox(context, 'Puntualizada', widget._activity.punctuated),
+        _buildCheckBox(context, 'Controlada', _activity.controlActivity),
+        _buildCheckBox(context, 'Reunión', _activity.meeting),
+        _buildCheckBox(context, 'Videoconferencia', _activity.videoConference),
+        _buildCheckBox(context, 'Extraplan', _activity.extraPlan),
+        _buildCheckBox(context, 'Puntualizada', _activity.punctuated),
       ]),
     );
   }

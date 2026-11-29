@@ -33,14 +33,56 @@ class _DynamicSearchSelectDropDownState
       padding: const EdgeInsets.all(lowPadding),
       child: DropdownSearch<dynamic>.multiSelection(
         key: _multiKey,
-        items: widget._list,
+        items: (filter, infiniteScrollProps) => widget._list,
         onChanged: widget._callBack,
+        dropdownBuilder: (context, selectedItems) {
+          return Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: selectedItems.map((item) {
+              return ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 240),
+                child: Container(
+                  padding: const EdgeInsets.only(left: 8, right: 2),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: Theme.of(context).primaryColorLight,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          item.toString(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                      ),
+                      SizedBox(
+                        width: 32,
+                        height: 32,
+                        child: IconButton(
+                          iconSize: 20,
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(Icons.close_outlined, size: 20),
+                          onPressed: () =>
+                              _multiKey.currentState?.removeItem(item),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }).toList(),
+          );
+        },
         popupProps: PopupPropsMultiSelection.dialog(
           onItemAdded: (l, s) => _handleCheckBoxState(),
           onItemRemoved: (l, s) => _handleCheckBoxState(),
           showSearchBox: true,
           dialogProps: DialogProps(
-              barrierColor: Colors.transparent.withOpacity(0.4),
+              barrierColor: Colors.transparent.withValues(alpha: 0.4),
               barrierDismissible: true,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(mediumRadius))),
@@ -97,12 +139,15 @@ class _DynamicSearchSelectDropDownState
           },
         ),
         selectedItems: widget._selectedItems,
-        dropdownDecoratorProps: DropDownDecoratorProps(
-          dropdownSearchDecoration:
-              textFormFieldDecoration(context, widget._label),
+        compareFn: (item1, item2) => item1 == item2,
+        decoratorProps: DropDownDecoratorProps(
+          decoration: textFormFieldDecoration(context, widget._label),
         ),
-        dropdownButtonProps: DropdownButtonProps(
-            icon: Icon(Icons.expand_circle_down, color: primaryColor)),
+        suffixProps: DropdownSuffixProps(
+            dropdownButtonProps: DropdownButtonProps(
+                iconClosed: Icon(Icons.expand_circle_down, color: primaryColor),
+                iconOpened:
+                    Icon(Icons.expand_circle_down, color: primaryColor))),
       ),
     );
   }

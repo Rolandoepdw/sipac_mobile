@@ -34,4 +34,11 @@ void main() {
     // expect
     expect(jsonData, isA<Map<String, dynamic>>());
   });
+
+  test('Should return null when there is no session', () {
+    expect(tryCredentialFromJson(null), isNull);
+    expect(tryCredentialFromJson('userData null'), isNull);
+    expect(tryCredentialFromJson('example.com'), isNull);
+    expect(tryCredentialFromJson('{invalid json}'), isNull);
+  });
 }

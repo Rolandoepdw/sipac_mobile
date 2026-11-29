@@ -1,0 +1,19 @@
+  //Others url
+  // static const URL_CDAD_NO_LEIDOS = '$apiVer/notifications/mte/get_unread_count';
+  // static const URL_PLAN = '$apiVer/plan';
+  // static const URL_TIPOS_DE_PLAN = '$apiVer/tipoPlan/get_tipo_plan';
+  // static const URL_TIPOS_DE_PLAN_EXT = '$apiVer/tipoPlan';
+  // static const URL_ESTADOS_DE_ACTIVIDAD = '$apiVer/get_states/actividad'; //no+t
+  // static const URL_CATEGORIAS_DE_ACTIVIDAD = '$apiVer/categoriaActividad';
+  // static const URL_TIPOS_DE_ACTIVIDAD = '$apiVer/tipoActividad';
+  // static const URL_ORGANISMOS = '$apiVer/codigoReup';
+  // static const URL_RELACION = '$apiVer/actividad/{id}/relacion';
+  // static const URL_ELIM_RELACION = '$apiVer/relacionactividad/delete_multiple';
+  // static const URL_CREAR_RELACION = '$apiVer/actividad/{idAct}/relacion';
+  // static const URL_CREAR_MULTI_RELACION = '$apiVer/relacionactividad';
+  // static const URL_CAMB_EST_ACT = '$apiVer/actividad/{id}/proceed_with_state';
+  // static const URL_CAMB_EST_PLAN = '$apiVer/plan/{id}/proceed_with_state/';
+  // static const URL_ESTADOS_ACT = '$apiVer/actividad/{id}/get_available_states';
+  // static const URL_ESTADOS_PLAN = '$apiVer/plan/{id}/get_available_states';
+  // static const URL_ASIG_INVOLUCRADO = '$apiVer/actividad/asignar_involucrado/';
+  // static const URL_INVOLUCRADOS = '$apiVer/user_involucrado/';

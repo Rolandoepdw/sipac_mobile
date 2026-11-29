@@ -55,32 +55,55 @@ class Activity {
     required this.externalParticipants,
   });
 
-  factory Activity.fromJson(Map<String, dynamic> json) => Activity(
-        activityId: json["activityId"],
-        activityColor: Color(json["activityColor"]),
-        generalActivityId: json["generalActivityId"],
-        denomination: json["denomination"],
-        startDate: json["startDate"],
-        endDate: json["endDate"],
-        place: json["place"],
-        strategy: json["strategy"],
-        internalLeader: json["internalLeader"],
-        externalLeader: json["externalLeader"],
-        videoConference: json["videoConference"],
-        controlActivity: json["controlActivity"],
-        punctuated: json["punctuated"],
-        extraPlan: json["extraPlan"],
-        meeting: json["meeting"],
-        objectives: List<Objective>.from(
-            ["objectives"].map((x) => objectiveFromJson((x)))),
-        processes:
-            List<Process>.from(["processes"].map((x) => processFromJson((x)))),
-        participants: List<Participant>.from(
-            ["participants"].map((x) => participantFromJson(x))),
-        externalParticipants: List<ExternalParticipant>.from([
-          "externalParticipants"
-        ].map((x) => externalParticipantFromJson(x))),
-      );
+  factory Activity.fromJson(Map<String, dynamic> json) {
+    final strategyJson = json["strategy"];
+    final leaderJson = json["internalLeader"];
+
+    return Activity(
+      activityId: json["activityId"] as int,
+      activityColor: Color((json["activityColor"] as int?) ?? 0xFF6C3FB5),
+      generalActivityId: json["generalActivityId"] as int,
+      denomination: json["denomination"] as String? ?? '',
+      startDate: json["startDate"] is DateTime
+          ? json["startDate"] as DateTime
+          : DateTime.parse(json["startDate"] as String),
+      endDate: json["endDate"] is DateTime
+          ? json["endDate"] as DateTime
+          : DateTime.parse(json["endDate"] as String),
+      place: json["place"] as String? ?? '',
+      strategy: strategyJson is Map
+          ? Strategy.fromJson(Map<String, dynamic>.from(strategyJson))
+          : null,
+      internalLeader: leaderJson is Map
+          ? InternalLeader.fromJson(Map<String, dynamic>.from(leaderJson))
+          : null,
+      externalLeader: json["externalLeader"] as String? ?? '',
+      videoConference: json["videoConference"] as int? ?? 0,
+      controlActivity: json["controlActivity"] as int? ?? 0,
+      punctuated: json["punctuated"] as int? ?? 0,
+      extraPlan: json["extraPlan"] as int? ?? 0,
+      meeting: json["meeting"] as int? ?? 0,
+      objectives: (json["objectives"] as List<dynamic>? ?? const [])
+          .whereType<Map>()
+          .map((item) => Objective.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
+      processes: (json["processes"] as List<dynamic>? ?? const [])
+          .whereType<Map>()
+          .map((item) => Process.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
+      participants: (json["participants"] as List<dynamic>? ?? const [])
+          .whereType<Map>()
+          .map((item) => Participant.fromJson(Map<String, dynamic>.from(item)))
+          .toList(),
+      externalParticipants:
+          (json["externalParticipants"] as List<dynamic>? ?? const [])
+              .whereType<Map>()
+              .map((item) => ExternalParticipant.fromJson(
+                    Map<String, dynamic>.from(item),
+                  ))
+              .toList(),
+    );
+  }
 
   Map<String, dynamic> toJson() => {
         // "activityId": activityId,

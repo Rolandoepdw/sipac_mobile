@@ -45,6 +45,10 @@ class _BrushColorPickerState extends State<BrushColorPicker> {
   }
 
   Future<bool> colorPickerDialog() async {
+    // El picker necesita un contexto con MaterialLocalizations. Usamos el
+    // contexto del Navigator, que siempre está bajo el MaterialApp.
+    final dialogContext = Navigator.of(context).context;
+
     return ColorPicker(
       // Use the dialogPickerColor as start color.
       color: color!,
@@ -89,7 +93,7 @@ class _BrushColorPickerState extends State<BrushColorPicker> {
         ColorPickerType.wheel: true,
       },
       customColorSwatchesAndNames: colorsNameMap,
-    ).showPickerDialog(context,
+    ).showPickerDialog(dialogContext,
         // New in version 3.0.0 custom transitions support.
         transitionBuilder: (BuildContext context, Animation<double> a1,
             Animation<double> a2, Widget widget) {

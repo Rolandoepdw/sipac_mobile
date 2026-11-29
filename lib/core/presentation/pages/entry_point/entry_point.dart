@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:rive/rive.dart';
+import 'package:rive/rive.dart' hide Animation;
 import 'package:sipac_mobile_4/core/presentation/components/side_bar/side_bar.dart';
 import 'package:sipac_mobile_4/core/presentation/pages/activities_page/activities_page.dart';
 import 'package:sipac_mobile_4/core/presentation/pages/calendar_page/calendar_page.dart';
 import 'package:sipac_mobile_4/core/presentation/pages/entry_point/widgets/menu_btn.dart';
 import 'package:sipac_mobile_4/core/presentation/pages/home/home_page.dart';
+import 'package:sipac_mobile_4/core/presentation/pages/sync_page/sync_page.dart';
 import 'package:sipac_mobile_4/core/utils/menu_model.dart';
 
 class EntryPoint extends StatefulWidget {
@@ -20,7 +21,7 @@ class _EntryPointState extends State<EntryPoint>
 
   Menu selectedSideMenu = sidebarMenus.first;
 
-  late SMIBool isMenuOpenInput;
+  BooleanInput? isMenuOpenInput;
 
   late AnimationController _animationController;
   late Animation<double> scalAnimation;
@@ -54,7 +55,7 @@ class _EntryPointState extends State<EntryPoint>
     HomePage(),
     CalendarPage(),
     ActivitiesPage(),
-    HomePage(),
+    SyncPage(),
   ];
 
   void updateSelectedPage(int index) {
@@ -91,7 +92,9 @@ class _EntryPointState extends State<EntryPoint>
             top: isSideBarOpen ? 8 : 8,
             child: MenuBtn(
               press: () {
-                isMenuOpenInput.value = !isMenuOpenInput.value;
+                if (isMenuOpenInput != null) {
+                  isMenuOpenInput!.value = !isMenuOpenInput!.value;
+                }
                 if (_animationController.value == 0) {
                   _animationController.forward();
                 } else {
@@ -103,15 +106,9 @@ class _EntryPointState extends State<EntryPoint>
                   },
                 );
               },
-              riveOnInit: (artboard) {
-                final controller = StateMachineController.fromArtboard(
-                    artboard, "State Machine");
-
-                artboard.addController(controller!);
-
-                isMenuOpenInput =
-                    controller.findInput<bool>("isOpen") as SMIBool;
-                isMenuOpenInput.value = true;
+              riveOnInit: (controller) {
+                isMenuOpenInput = controller.stateMachine.boolean("isOpen");
+                isMenuOpenInput?.value = true;
               },
             ),
           ),

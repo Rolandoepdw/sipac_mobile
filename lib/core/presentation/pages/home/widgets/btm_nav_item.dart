@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:rive/rive.dart';
+import 'package:sipac_mobile_4/core/presentation/components/rive_asset_view.dart';
 import 'package:sipac_mobile_4/core/presentation/pages/home/widgets/animated_bar.dart';
 import 'package:sipac_mobile_4/core/utils/menu_model.dart';
 
@@ -13,7 +13,7 @@ class BtmNavItem extends StatelessWidget {
 
   final Menu navBar;
   final VoidCallback press;
-  final ValueChanged<Artboard> riveOnInit;
+  final RiveControllerReady riveOnInit;
   final Menu selectedNav;
 
   @override
@@ -29,10 +29,11 @@ class BtmNavItem extends StatelessWidget {
             width: 36,
             child: Opacity(
               opacity: selectedNav == navBar ? 1 : 0.5,
-              child: RiveAnimation.asset(
-                navBar.rive.src,
+              child: RiveAssetView(
+                asset: navBar.rive.src,
                 artboard: navBar.rive.artboard,
-                onInit: riveOnInit,
+                stateMachine: navBar.rive.stateMachineName,
+                onReady: riveOnInit,
               ),
             ),
           ),

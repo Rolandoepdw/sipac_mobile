@@ -5,9 +5,9 @@ import 'package:sipac_mobile_4/core/presentation/components/dynamic_search_selec
 
 Widget buildSearchObjectives(
     BuildContext context, List<dynamic> selectedItems, void Function(dynamic) callBack) {
+  BlocProvider.of<ObjectiveCubit>(context).loadObjectives();
   return BlocBuilder<ObjectiveCubit, ObjectiveState>(
     builder: (context, state) {
-      BlocProvider.of<ObjectiveCubit>(context).loadObjectives();
       if (state is ObjectiveInitial) {
         return const Center(
           child: CircularProgressIndicator(),

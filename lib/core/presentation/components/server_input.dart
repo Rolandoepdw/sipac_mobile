@@ -6,9 +6,9 @@ import 'package:sipac_mobile_4/core/styles/constants.dart';
 import 'package:sipac_mobile_4/core/utils/validators.dart';
 
 class ServerInput extends StatelessWidget {
-  final _formServerKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _formServerKey = GlobalKey<FormState>();
   final TextEditingController _serverController;
-  UserPreferences userPreferences = UserPreferences();
+  final UserPreferences userPreferences = UserPreferences();
 
   ServerInput(this._serverController, {super.key});
 
@@ -31,7 +31,11 @@ class ServerInput extends StatelessWidget {
             child: const Text('CANCELAR')),
         TextButton(
             onPressed: () {
-              userPreferences.userData = _serverController.text;
+              if (_formServerKey.currentState?.validate() != true) {
+                return;
+              }
+
+              userPreferences.server = _serverController.text.trim();
               Navigator.of(context).pop(true);
             },
             child: const Text('GUARDAR'))
@@ -46,6 +50,6 @@ class ServerInput extends StatelessWidget {
         TextCapitalization.sentences,
         TextInputType.url,
         false,
-        (value) => nameValidator(value, 'ip'));
+        (value) => serverValidator(value));
   }
 }

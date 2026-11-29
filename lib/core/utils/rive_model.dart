@@ -2,7 +2,7 @@ import 'package:rive/rive.dart';
 
 class RiveModel {
   final String src, artboard, stateMachineName;
-  late SMIBool? status;
+  BooleanInput? status;
 
   RiveModel({
     required this.src,
@@ -11,7 +11,7 @@ class RiveModel {
     this.status,
   });
 
-  set setStatus(SMIBool state) {
+  set setStatus(BooleanInput state) {
     status = state;
   }
 }

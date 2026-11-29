@@ -27,6 +27,12 @@ class UserPreferences {
 
   get userData => _userPreferences?.get('userData') ?? 'userData null';
 
+  set server(String server) {
+    _userPreferences?.setString('server', server);
+  }
+
+  String get server => _userPreferences?.getString('server') ?? '';
+
   //------------------------------- Remove Data --------------------------------
 
   removeUserPreferencesData() async =>

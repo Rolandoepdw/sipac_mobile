@@ -151,7 +151,7 @@ class _NewActivityFormState extends State<NewActivityForm> {
                       false, _selectStartDate, _selectEndDate),
                   const SizedBox(height: lowPadding),
                   _buildPlace(),
-                  buildSearchStrategy(context, _selectStrategy),
+                  buildSearchStrategy(context,null, _selectStrategy),
                   buildSearchInternalLeader(context, _selectInternalLeader),
                   _buildExternalLeader(),
                   _buildChecks(),
@@ -277,7 +277,7 @@ class _NewActivityFormState extends State<NewActivityForm> {
 
         final bloc = BlocProvider.of<ActivityCubit>(context);
         final calendarController =
-            CalendarControllerProvider.of(context).controller;
+            CalendarControllerProvider.of<Activity>(context).controller;
         await bloc.addActivity(activity);
         if (bloc.state is ActivityAdded) {
           calendarController.add(convertActivityToCalendarEvent(activity));

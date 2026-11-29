@@ -1,58 +1,42 @@
 import 'package:flutter/material.dart';
-import 'package:sipac_mobile_4/core/presentation/components/table_calendar/calendar_data.dart';
+import 'package:sipac_mobile_4/core/data/entities/activity.dart';
 import 'package:sipac_mobile_4/core/styles/colors.dart';
 import 'package:sipac_mobile_4/core/styles/constants.dart';
+import 'package:sipac_mobile_4/core/utils/date_utils.dart';
+
+import '../../pages/activity_detail_page/activity_detail_page.dart';
 
 class CalendarItem extends StatelessWidget {
-  final TableCalendarData calendarItemData;
+  final Activity activity;
 
-  const CalendarItem({Key? key, required this.calendarItemData})
-      : super(key: key);
+  const CalendarItem({Key? key, required this.activity}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      //padding: const EdgeInsets.only(bottom: defaultPadding),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              CircleAvatar(
-                  radius: 24,
-                  // backgroundColor: calendarItemData.activityColor,
-                  foregroundColor: Colors.white,
-                  child: Text(calendarItemData.eventName.substring(0, 2))),
-              const SizedBox(width: 8),
-              SizedBox(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(calendarItemData.eventName,
-                        style: const TextStyle(
-                          fontSize: 14,
-                        ),
-                        overflow: TextOverflow.ellipsis),
-                    const SizedBox(height: lowPadding),
-                    Text(calendarItemData.description,
-                        style: const TextStyle(
-                          fontSize: 12,
-                        ),
-                        overflow: TextOverflow.ellipsis)
-                  ],
-                ),
-              )
-            ],
-          ),
-          Column(children: [
-            _Date(date: calendarItemData.getStartDate()),
-            const SizedBox(height: lowPadding),
-            _Date(date: calendarItemData.getEndDate()),
-          ])
-        ],
+    return ListTile(
+      dense: true,
+      title: Text(activity.denomination),
+      leading: CircleAvatar(
+          radius: 24,
+          backgroundColor: activity.activityColor,
+          foregroundColor: Colors.white,
+          child: Text(activity.denomination.substring(0, 2))),
+      trailing: SizedBox(
+        width: 90,
+        child: Row(children: [
+          _Date(date: shortTime(activity.startDate)),
+          const SizedBox(width: lowPadding),
+          _Date(date: shortTime(activity.endDate)),
+        ]),
       ),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ActivityDetailPage(activity),
+          ),
+        );
+      },
     );
   }
 }
@@ -65,7 +49,7 @@ class _Date extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: primaryColor.withOpacity(0.5),
         borderRadius: BorderRadius.circular(4),
